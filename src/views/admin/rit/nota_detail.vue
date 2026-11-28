@@ -251,7 +251,15 @@
         <td></td>
         <td></td>
         <td></td>
-        <td></td>
+        <td
+          v-if="
+            transaction.customer.type == 'Kiriman' && transaction.marketing
+          "
+          class="text-right"
+        >
+          Marketing: {{ transaction.marketing }}
+        </td>
+        <td v-else></td>
       </tr>
     </table>
   </div>

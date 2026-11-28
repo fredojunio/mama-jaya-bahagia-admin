@@ -48,6 +48,24 @@
             </select>
           </div>
         </div>
+        <div class="sm:col-span-6" v-if="selectedCustomer.type == 'Kiriman'">
+          <label for="marketing" class="block text-sm font-medium text-gray-700">
+            Marketing
+          </label>
+          <div class="mt-1">
+            <select
+              v-model="newTransaction.marketing"
+              id="marketing"
+              name="marketing"
+              class="shadow-sm focus:ring-black focus:borderring-black block w-full sm:text-sm border-gray-300 rounded-md"
+            >
+              <option :value="null" disabled>Pilih Marketing</option>
+              <option v-for="name in marketingNames" :key="name" :value="name">
+                {{ name }}
+              </option>
+            </select>
+          </div>
+        </div>
         <div class="sm:col-span-6" v-if="selectedCustomer.type != 'Kiriman'">
           <label
             for="transaction_date"
@@ -493,6 +511,8 @@
               type="button"
               :disabled="
                 selectedCustomer.id == null ||
+                (selectedCustomer.type == 'Kiriman' &&
+                  !newTransaction.marketing) ||
                 newTransaction.rits.some(
                   (rit) => rit.item.tonnage_left < rit.tonnage * rit.masak
                 ) ||
@@ -893,6 +913,20 @@ export default {
           console.log(err);
         });
     },
+    getAllMarketing: function () {
+      const instance = axios.create({
+        baseURL: this.url,
+        headers: { Authorization: "Bearer " + localStorage["access_token"] },
+      });
+      instance
+        .get("/admin/marketing")
+        .then((data) => {
+          this.marketingNames = data.data.data.results;
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    },
     getRemaningSacks: function () {
       const instance = axios.create({
         baseURL: this.url,
@@ -918,6 +952,9 @@ export default {
         .then((data) => {
           this.selectedCustomer = data.data.data.results;
           this.newTransaction.ongkir = this.selectedCustomer.ongkir;
+          if (this.selectedCustomer.type != "Kiriman") {
+            this.newTransaction.marketing = null;
+          }
           this.updateTotalPrice();
           this.isLoading = false;
         })
@@ -995,6 +1032,7 @@ export default {
         .then((data) => {
           let oldTransaction = data.data.data.results;
           this.newTransaction.customer_id = oldTransaction.customer.id;
+          this.newTransaction.marketing = oldTransaction.marketing;
           this.newTransaction.ongkir = oldTransaction.ongkir;
           this.newTransaction.vehicle_id = oldTransaction.trip?.vehicle_id;
           this.newTransaction.allowance = oldTransaction.trip?.allowance;
@@ -1033,6 +1071,7 @@ export default {
     this.getAllCustomers();
     this.getAllVehicles();
     this.getAllRits();
+    this.getAllMarketing();
     if (this.id) {
       this.getTransaction();
     }
@@ -1065,8 +1104,10 @@ export default {
       },
       customers: [],
       vehicles: [],
+      marketingNames: [],
       newTransaction: {
         customer_id: null,
+        marketing: null,
         ongkir: null,
         vehicle_id: null,
         allowance: null,
