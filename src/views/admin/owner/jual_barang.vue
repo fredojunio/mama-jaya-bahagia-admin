@@ -1778,8 +1778,15 @@
                     <div class="flex justify-end">
                       <button
                         type="button"
+                        @click.once="rejectRevision()"
+                        class="bg-red-500 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-white hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black"
+                      >
+                        Reject
+                      </button>
+                      <button
+                        type="button"
                         @click="showRevisionApprovalForm = false"
-                        class="bg-black py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-white hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black"
+                        class="ml-3 bg-black py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-white hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black"
                       >
                         Cancel
                       </button>
@@ -2194,6 +2201,22 @@ export default {
       instance
         .get(
           `admin/transaction/${this.selectedTransaction.id}/approve_revision`,
+        )
+        .then((data) => {
+          this.$router.go(0);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    },
+    rejectRevision() {
+      const instance = axios.create({
+        baseURL: this.url,
+        headers: { Authorization: "Bearer " + localStorage["access_token"] },
+      });
+      instance
+        .get(
+          `admin/transaction/${this.selectedTransaction.id}/reject_revision`,
         )
         .then((data) => {
           this.$router.go(0);
