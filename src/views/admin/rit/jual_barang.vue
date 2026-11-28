@@ -31,7 +31,7 @@
           <div class="mt-1">
             <select
               v-model="newTransaction.customer_id"
-              @change="selectCustomer(newTransaction.customer_id)"
+              @change="selectCustomer(newTransaction.customer_id, true)"
               id="customer"
               name="customer"
               class="shadow-sm focus:ring-black focus:borderring-black block w-full sm:text-sm border-gray-300 rounded-md"
@@ -716,7 +716,8 @@
                   type="button"
                   :disabled="
                     selectedCustomer.type == 'Kiriman' &&
-                    (newTransaction.rits.some((rit) => rit.real_tonnage < 0) ||
+                    (!newTransaction.marketing ||
+                      newTransaction.rits.some((rit) => rit.real_tonnage < 0) ||
                       newTransaction.rits.some(
                         (rit) =>
                           rit.real_tonnage <
@@ -941,7 +942,10 @@ export default {
           console.log(err);
         });
     },
-    selectCustomer(id) {
+    selectCustomer(id, resetMarketing = false) {
+      if (resetMarketing) {
+        this.newTransaction.marketing = null;
+      }
       this.isLoading = true;
       const instance = axios.create({
         baseURL: this.url,
@@ -952,9 +956,6 @@ export default {
         .then((data) => {
           this.selectedCustomer = data.data.data.results;
           this.newTransaction.ongkir = this.selectedCustomer.ongkir;
-          if (this.selectedCustomer.type != "Kiriman") {
-            this.newTransaction.marketing = null;
-          }
           this.updateTotalPrice();
           this.isLoading = false;
         })

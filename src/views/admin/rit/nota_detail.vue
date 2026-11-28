@@ -253,7 +253,7 @@
         <td></td>
         <td
           v-if="
-            transaction.customer.type == 'Kiriman' && transaction.marketing
+            transaction.type == 'Kiriman' && transaction.marketing
           "
           class="text-right"
         >
